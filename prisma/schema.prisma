@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator zod {
+  provider = "prisma-zod-generator"
+  output   = "./zod"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(uuid())
+  firstName  String
+  lastName   String
+  userName   String   @unique
+  email      String   @unique
+  password   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  profilePic Image?
+  role       ROLE
+  reviews    Review[]
+  faqs       FAQ[]
+  cart       Cart[]
+}
+
+model Product {
+  id            String          @id @default(uuid())
+  title         String          @unique
+  price         Float
+  rating        Float           @default(0)
+  sale          Boolean         @default(false)
+  description   String
+  style         String
+  saleValue     Float?
+  sex           gender
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  images        Image[]
+  categories    Category[]
+  colors        Color[]
+  sizes         Size[]
+  productNumber ProductNumber[]
+}
+
+model Cart {
+  id      String          @id @default(uuid())
+  product ProductNumber[]
+  userId  String          @unique
+  user    User            @relation(fields: [userId], references: [id])
+}
+
+model ProductNumber {
+  id        String  @id @default(uuid())
+  count     Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id])
+  productId String
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id])
+
+  @@unique([productId, cartId])
+}
+
+model Size {
+  id        String  @id @default(uuid())
+  name      String
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Color {
+  id        String  @id @default(uuid())
+  name      String
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Image {
+  id        String   @id @default(uuid())
+  url       String
+  publicId  String
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+}
+
+model Category {
+  id        String  @id @default(uuid())
+  title     String
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Float
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model FAQ {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ROLE {
+  USER
+  ADMIN
+}
+
+enum gender {
+  MEN
+  WOMEN
+  KIDS
+}
